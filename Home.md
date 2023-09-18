@@ -100,7 +100,7 @@ Each worker communicates with the Spider through WebSockets and performs specifi
 
 ```json
 {
-  "ln_url": "http://example.com",
+  "ln_url": "simulx@getalby.com",
   "cpu_count": 8,
   "disk_space": 500,
   "vram": 2048,
