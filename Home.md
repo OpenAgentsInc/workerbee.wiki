@@ -5,7 +5,7 @@ The ai "worker" operates at a high level, responding to model inference, trainin
 Currently we only support llama2, via the llama-cpp-python library because it's fast, compatible with any platform and gpu, feature-complete and handles model-splitting.   Stable diffusion will likely be the next target.
 
 
-## Protocol
+## Workflow
 
 
 ```mermaid
@@ -50,3 +50,108 @@ W3 -.-> S5
 S4 -.-> W4
 W4 -.-> S6
 ```  
+
+## Worker Protocol
+
+Each worker communicates with the Spider through WebSockets and performs specific tasks, such as listening for inference and training requests and replying with OpenAI-formatted responses.
+
+## Steps
+
+### 1. Establish WebSocket Connection
+
+- **Action**: Connect to `[spider url]` via WebSockets.
+
+### 2. Send Registration Message
+
+- **Action**: Send a JSON-formatted registration message through the established WebSocket connection.
+  
+- **Registration Message Fields**:
+
+  - `ln_url` (str): Link URL for the worker.
+  - `cpu_count` (int): Number of CPUs available.
+  - `disk_space` (int): Amount of disk space available (in GB).
+  - `vram` (int): Amount of VRAM available (in MB).
+  - `nv_gpu_count` (Optional[int], default: `None`): Count of Nvidia GPUs.
+  - `nv_driver_version` (Optional[str], default: `None`): Version of Nvidia GPU driver.
+  - `nv_gpus` (Optional[List[GpuInfo]], default: `[]`): Information for each Nvidia GPU.
+  - `cl_driver_version` (Optional[str], default: `None`): Version of OpenCL driver.
+  - `cl_gpus` (Optional[List[GpuInfo]], default: `[]`): Information for each OpenCL-compatible GPU.
+
+### 3. Listen for Requests
+
+- **Action**: Listen for JSON-formatted requests over WebSocket that contain two main members.
+  
+- **Request Fields**:
+
+  - `openai_url` (str): Always `/v1/chat/completion`. Can be ignored for now.
+  - `openai_req` (dict): Contains the model name and a list of messages (formatted similarly to regular OpenAI requests).
+
+### 4. Reply with OpenAI-Formatted Response
+
+- **Action**: Send back a JSON-formatted response that follows the OpenAI API schema.
+
+- **Response Fields**:
+
+  - `choices`: Choices array, containing one or more choices depending on the request parameters.
+  - `usage`: Contains metadata about the API usage, such as token count.
+
+## Example Messages
+
+### Registration Message
+
+```json
+{
+  "ln_url": "http://example.com",
+  "cpu_count": 8,
+  "disk_space": 500,
+  "vram": 2048,
+  "nv_gpu_count": 1,
+  "nv_driver_version": "465.19.01",
+  "nv_gpus": [
+    {
+      "name": "NVIDIA Tesla K80",
+      "memory": 11441
+    }
+  ]
+}
+```
+
+### Request Message
+
+```json
+{
+  "openai_url": "/v1/chat/completion",
+  "openai_req": {
+    "model": "TheBloke/CoolModelv2:Q4_K_M",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Who won the world series in 2020?"
+      }
+    ]
+  }
+}
+```
+
+### Response Message
+
+```json
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "The Los Angeles Dodgers won the World Series in 2020."
+      },
+      "finish_reason": "stop",
+      "index": 0
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 56,
+    "completion_tokens": 31,
+    "total_tokens": 87
+  }
+}
+```
+
