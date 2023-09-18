@@ -5,7 +5,7 @@ The ai "worker" operates at a high level, responding to model inference, trainin
 Currently we only support llama2, via the llama-cpp-python library because it's fast, compatible with any platform and gpu, feature-complete and handles model-splitting.   Stable diffusion will likely be the next target.
 
 
-## Overview of protocol
+## Protocol
 
 
 ```mermaid
