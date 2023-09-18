@@ -66,7 +66,8 @@ Each worker communicates with the Spider through WebSockets and performs specifi
   
 - **Registration Message Fields**:
 
-  - `ln_url` (str): Link URL for the worker.
+  - `ln_url` (str): Lightning url for payment receipt.
+  - `auth_key` (str): Optional token for control panel connection.
   - `cpu_count` (int): Number of CPUs available.
   - `disk_space` (int): Amount of disk space available (in GB).
   - `vram` (int): Amount of VRAM available (in MB).
