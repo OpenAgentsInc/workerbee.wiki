@@ -14,7 +14,7 @@ graph TD
 subgraph "Many Workers"
     W1[Connect to Spider URL via WebSockets]
     W2[Send a Registration Message]
-    W3[Listen for Inferency & Training Websocket Requests]
+    W3[Listen for Inference & Training Websocket Requests]
     W4[Reply with OpenAI Formatted Response]
     W1 --> W2
     W2 --> W3
@@ -43,12 +43,11 @@ end
 
 %%% Interactions %%%
 W1 -.-> S1
-S2 -.-> W2
-S3 -.-> C1
+W2 -.-> S2
 C1 -.-> S3
-W3 -.-> S5
-S4 -.-> W4
+S5 -.-> W3
 W4 -.-> S6
+S6 -.-> C1
 ```  
 
 ## Worker Protocol
