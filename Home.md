@@ -4,7 +4,6 @@ The ai "worker" operates at a high level, responding to model inference, trainin
 
 Currently we only support llama2, via the llama-cpp-python library because it's fast, compatible with any platform and gpu, feature-complete and handles model-splitting.   Stable diffusion will likely be the next target.
 
-
 ## Workflow
 
 
@@ -12,7 +11,7 @@ Currently we only support llama2, via the llama-cpp-python library because it's 
 graph TD
 
 subgraph "Many Workers"
-    W1[Connect to Spider URL via WebSockets]
+    W1[Connect to QueenBee URL via WebSockets]
     W2[Send a Registration Message]
     W3[Listen for Inference & Training Websocket Requests]
     W4[Reply with OpenAI Formatted Response]
@@ -21,7 +20,7 @@ subgraph "Many Workers"
     W3 --> W4
 end
 
-subgraph "One Spider"
+subgraph "One QueenBee"
     S1[Listen for Worker Connections]
     S2[Accumulate List of Active Workers]
     S3[Listen for Inference, Training REST Requests]
@@ -38,7 +37,7 @@ subgraph "One Spider"
 end
 
 subgraph "Many Clients"
-    C1[Make REST Requests Against the Spider]
+    C1[Make REST Requests Against the QueenBee]
 end
 
 %%% Interactions %%%
@@ -52,13 +51,13 @@ S6 -.-> C1
 
 ## Worker Protocol
 
-Each worker communicates with the Spider through WebSockets and performs specific tasks, such as listening for inference and training requests and replying with OpenAI-formatted responses.
+Each worker communicates with the QueenBee through WebSockets and performs specific tasks, such as listening for inference and training requests and replying with OpenAI-formatted responses.
 
 ## Steps
 
 ### 1. Establish WebSocket Connection
 
-- **Action**: Connect to `[spider url]` via WebSockets.
+- **Action**: Connect to `[queenbee url]` via WebSockets.
 
 ### 2. Send Registration Message
 
