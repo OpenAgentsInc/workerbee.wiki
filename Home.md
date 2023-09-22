@@ -1,6 +1,6 @@
 # Overview
 
-The ai "worker" operates at a high level, responding to model inference, training fine tuning requests for specific model parameters.
+The AI "workerbee" operates at a high level, responding to model inference, training fine tuning requests for specific model parameters.
 
 Currently we only support llama2, via the llama-cpp-python library because it's fast, compatible with any platform and gpu, feature-complete and handles model-splitting.   Stable diffusion will likely be the next target.
 
